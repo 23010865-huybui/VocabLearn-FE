@@ -1,122 +1,119 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+﻿import { type Card, loadDeck, requestDeck } from "./reviews";
+import { useEffect, useState } from "react";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
-
+const ratings = [
+  [false, "Chưa nhớ"],
+  [true, "Đã nhớ"],
+] as const;
+export default function App() {
+  const [cards, setCards] = useState<Card[]>([]);
+  const [shown, reveal] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    let active = true;
+    loadDeck()
+      .then((data) => {
+        if (active) setCards(data);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const queue = cards.filter((c) => c.ready);
+  const card = queue[0];
+  const next = Math.min(...cards.map((c) => c.due));
+  useEffect(() => {
+    if (card || !Number.isFinite(next)) return;
+    const timer = setTimeout(
+      () => {
+        loadDeck()
+          .then((data) => {
+            setCards(data);
+            setNow(Date.now());
+          })
+          .catch(() => setError(true));
+      },
+      Math.min(86400000, Math.max(1000, next - Date.now())),
+    );
+    return () => clearTimeout(timer);
+  }, [card, next, now]);
+  async function rate(correct: boolean) {
+    setBusy(true);
+    try {
+      setCards(await requestDeck(card, correct));
+      reveal(false);
+      setNow(Date.now());
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <main>
+      <header>
+        <strong>VocabLearn</strong>
+        <span>Tiếng Anh · A2</span>
+      </header>
+      <h1>Sinh hoạt hằng ngày</h1>
+      {error ? (
+        <section role="alert">
+          Không thể đồng bộ thẻ. Hãy kiểm tra máy chủ.
+          <button onClick={() => location.reload()}>Tải lại</button>
+        </section>
+      ) : !cards.length ? (
+        <p>Đang tải thẻ…</p>
+      ) : (
+        <>
+          <label>
+            Còn {queue.length} / {cards.length} thẻ cần học
+            <progress value={cards.length - queue.length} max={cards.length} />
+          </label>
+          {card ? (
+            <section aria-live="polite">
+              <small>
+                {card.retry ? "ÔN LẠI" : "MỨC GHI NHỚ"} · {card.level}/5
+              </small>
+              <h2 lang="en">{card.word}</h2>
+              {shown ? (
+                <>
+                  <b>{card.meaning}</b>
+                  {card.retry && (
+                    <p>
+                      Lần này chỉ luyện lại. Lịch ôn ngày mai vẫn giữ nguyên.
+                    </p>
+                  )}
+                  <p lang="en">{card.example}</p>
+                  <div>
+                    {ratings.map(([score, label]) => (
+                      <button
+                        key={label}
+                        disabled={busy}
+                        onClick={() => rate(score)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <button onClick={() => reveal(true)}>Xem nghĩa</button>
+              )}
+            </section>
+          ) : (
+            <section>
+              <h2>Đã học xong!</h2>Lần ôn tiếp theo vào{" "}
+              {new Date(next).toLocaleString("vi-VN")}
+            </section>
+          )}
+        </>
+      )}
+    </main>
+  );
 }
-
-export default App

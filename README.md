@@ -1,4 +1,4 @@
-# VocabLearn - Frontend
+﻿# VocabLearn - Frontend
 
 ## 1. Giới thiệu dự án
 
@@ -12,6 +12,24 @@ ngắt quãng (Spaced Repetition).
 - Mã sinh viên: 23010865
 - Đơn vị thực tập: Rikkei IOC
 - Trường: Đại học Phenikaa
+
+## Bản thử nghiệm Flashcard
+
+Dùng Node.js 24 và chạy npm ci trong từng thư mục khi cài lần đầu.
+Mở hai terminal và chạy npm run start:dev trong VocabLearn-BE và npm run dev trong VocabLearn-FE.
+Mở địa chỉ Vite in ra. Vite chuyển tiếp /api đến http://127.0.0.1:3000.
+
+Bộ mẫu có 6 từ. Sau khi xem nghĩa, chọn Đã nhớ hoặc Chưa nhớ.
+Mức 0 là chưa nhớ. Trả lời đúng tăng một mức, tối đa 5.
+Mức 1 đến 5 tương ứng với 1, 3, 7, 14 và 30 ngày.
+Trả lời sai giảm một mức (tối thiểu 0), đưa thẻ về cuối hàng đợi và hẹn sau 24 giờ.
+Lần luyện lại trước hạn chỉ xác nhận đã nhớ hoặc đưa thẻ về cuối hàng đợi.
+Hệ thống ưu tiên thẻ quá hạn lâu nhất, sau đó đến thẻ mới và thẻ luyện lại.
+Một phiên ôn của thẻ kết thúc khi luyện lại đúng hoặc đến hạn kế tiếp.
+
+Tiến độ khách lưu trong guest_reviews, nhận diện bằng cookie trên trình duyệt.
+Xóa cookie sẽ mất liên kết với tiến độ. Dữ liệu thử nghiệm chung cũ được giữ riêng.
+React dùng Fetch API và CSS. Khi triển khai web cần cấu hình chuyển tiếp /api.
 
 ## 3. Công nghệ sử dụng
 
@@ -44,7 +62,7 @@ ngắt quãng (Spaced Repetition).
 ### Clone dự án
 
 ```bash
-git clone https://github.com/23010865-huybui/VocabLearn-FE.git
+git clone -b feature/flashcard-reviews https://github.com/23010865-huybui/VocabLearn-FE.git
 cd VocabLearn-FE
 ```
 
@@ -76,6 +94,8 @@ VocabLearn-FE/
 ├── src/
 │   ├── assets/
 │   ├── App.tsx
+│   ├── reviews.ts
+│   ├── App.css
 │   ├── index.css
 │   └── main.tsx
 ├── .gitignore
@@ -100,8 +120,18 @@ https://github.com/23010865-huybui/VocabLearn-BE
 
 ## 9. Tiến độ hiện tại
 
-Sprint 1 - Khởi tạo base code.
+Đã triển khai bộ thẻ mẫu, hiển thị mức ghi nhớ và tiếp tục phiên ôn của khách.
+Dùng cùng nhánh backend feature/database-connection. Chạy backend trước khi mở giao diện.
 
-Đã thiết lập cấu trúc dự án ReactJS, TypeScript và Vite.
-Giao diện hiện tại là giao diện mẫu. Các chức năng nghiệp vụ
-sẽ được triển khai trong những sprint tiếp theo.
+## 10. Kiểm thử
+
+Chạy npm test với Node.js 24 để kiểm tra việc gộp yêu cầu tải trùng,
+gửi đánh giá đúng phiên bản, đồng bộ lại khi gặp HTTP 409 và thử lại sau lỗi.
+Chạy npm run lint và npm run build để kiểm tra mã nguồn và biên dịch.
+
+| Kiểm thử giao diện thủ công | Kết quả mong đợi |
+|---|---|
+| Mở cửa sổ riêng tư, chọn Xem nghĩa | Hiện nghĩa, ví dụ và hai lựa chọn đánh giá |
+| Chọn Chưa nhớ, hoàn thành các thẻ khác | Từ sai xuất hiện lại cuối phiên |
+| Tải lại trang rồi chọn Đã nhớ cho thẻ luyện lại | Hoàn tất phiên, giữ lịch ôn ngày mai |
+| Dừng backend rồi tải lại trang | Hiện thông báo lỗi và nút Tải lại |
