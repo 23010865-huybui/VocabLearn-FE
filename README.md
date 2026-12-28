@@ -1,32 +1,107 @@
-# React + TypeScript + Vite
+# VocabLearn - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## 1. Giới thiệu dự án
 
-Currently, two official plugins are available:
+Website hỗ trợ học và ghi nhớ từ vựng tiếng Anh thông qua
+Flashcard, luyện tập tương tác và phương pháp lặp lại
+ngắt quãng (Spaced Repetition).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 2. Thông tin dự án
 
-## React Compiler
+- Sinh viên thực hiện: Bùi Quang Huy
+- Mã sinh viên: 23010865
+- Đơn vị thực tập: Rikkei IOC
+- Trường: Đại học Phenikaa
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 3. Công nghệ sử dụng
 
-## Expanding the Oxlint configuration
+- ReactJS
+- TypeScript
+- Vite
+- Oxlint
+- npm
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## 4. Chức năng dự kiến
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- Đăng ký, đăng nhập và quản lý tài khoản.
+- Tra cứu từ vựng theo chủ đề và trình độ.
+- Học từ vựng bằng Flashcard.
+- Nghe phát âm tiếng Anh.
+- Luyện tập và kiểm tra từ vựng.
+- Quản lý sổ tay từ vựng cá nhân.
+- Ôn tập ngắt quãng.
+- Thống kê tiến độ học tập.
+- Giao diện quản trị hệ thống.
+
+## 5. Hướng dẫn cài đặt và chạy dự án
+
+### Yêu cầu môi trường
+
+- Node.js 24.x
+- npm
+- Git
+
+### Clone dự án
+
+```bash
+git clone https://github.com/23010865-huybui/VocabLearn-FE.git
+cd VocabLearn-FE
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Cài đặt thư viện
+
+```bash
+npm ci
+```
+
+### Khởi chạy dự án
+
+```bash
+npm run dev
+```
+
+Truy cập http://localhost:5173 hoặc địa chỉ hiển thị trong Terminal.
+
+### Build dự án
+
+```bash
+npm run build
+```
+
+## 6. Cấu trúc thư mục
+
+```text
+VocabLearn-FE/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── .gitignore
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+## 7. Quy ước quản lý mã nguồn
+
+- main: Nhánh mã nguồn ổn định.
+- feature/ten-chuc-nang: Nhánh phát triển chức năng.
+- fix/ten-chuc-nang: Nhánh sửa lỗi.
+- Mỗi chức năng được phát triển trên một nhánh riêng.
+- Không đưa file .env và node_modules lên GitHub.
+
+## 8. Repository Backend
+
+https://github.com/23010865-huybui/VocabLearn-BE
+
+## 9. Tiến độ hiện tại
+
+Sprint 1 - Khởi tạo base code.
+
+Đã thiết lập cấu trúc dự án ReactJS, TypeScript và Vite.
+Giao diện hiện tại là giao diện mẫu. Các chức năng nghiệp vụ
+sẽ được triển khai trong những sprint tiếp theo.
