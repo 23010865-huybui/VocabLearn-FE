@@ -1,4 +1,5 @@
-﻿export type Card = {
+﻿import { apiFetch } from "./api.ts";
+export type Card = {
   word: string;
   meaning: string;
   example: string;
@@ -12,7 +13,7 @@ export async function requestDeck(
   card?: Card,
   correct?: boolean,
 ): Promise<Card[]> {
-  const response = await fetch(
+  const response = await apiFetch(
     "/api/cards" + (card ? "/" + encodeURIComponent(card.word) : ""),
     card
       ? {

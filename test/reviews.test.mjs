@@ -41,3 +41,23 @@ test("TC-FE04 an unsuccessful load can be retried", async (t) => {
   mock.mock.mockImplementation(async () => Response.json([card]));
   assert.deepEqual(await loadDeck(), [card]);
 });
+test("TC-FE05 renew expired access and retry once", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (path) => {
+    calls.push(path);
+    return calls.length === 1
+      ? new Response(null, { status: 401 })
+      : Response.json([card]);
+  });
+  assert.deepEqual(await loadDeck(), [card]);
+  assert.deepEqual(calls, ["/api/cards", "/api/auth/refresh", "/api/cards"]);
+});
+test("TC-FE06 stop when refresh fails", async (t) => {
+  const f = t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response(null, { status: 401 }),
+  );
+  await assert.rejects(loadDeck());
+  assert.equal(f.mock.callCount(), 2);
+});

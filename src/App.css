@@ -63,12 +63,10 @@ section div {
   gap: 8px;
   margin-top: 34px;
 }
-div button:first-child {
+section div button:first-child {
   background: #98492f;
 }
-div button:nth-child(2) {
-  background: #806021;
-}
+
 section div button:nth-child(2) {
   background: #12624f;
 }

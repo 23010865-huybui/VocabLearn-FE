@@ -1,4 +1,5 @@
-﻿import { type Card, loadDeck, requestDeck } from "./reviews";
+﻿import { Account } from "./Account";
+import { type Card, loadDeck, requestDeck } from "./reviews";
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -59,9 +60,10 @@ export default function App() {
     <main>
       <header>
         <strong>VocabLearn</strong>
-        <span>Tiếng Anh · A2</span>
+        <Account />
       </header>
       <h1>Sinh hoạt hằng ngày</h1>
+      <p>Tiếng Anh · A2</p>
       {error ? (
         <section role="alert">
           Không thể đồng bộ thẻ. Hãy kiểm tra máy chủ.

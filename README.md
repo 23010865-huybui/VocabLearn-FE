@@ -62,7 +62,7 @@ React dùng Fetch API và CSS. Khi triển khai web cần cấu hình chuyển t
 ### Clone dự án
 
 ```bash
-git clone -b feature/flashcard-reviews https://github.com/23010865-huybui/VocabLearn-FE.git
+git clone -b feature/authentication https://github.com/23010865-huybui/VocabLearn-FE.git
 cd VocabLearn-FE
 ```
 
@@ -93,6 +93,8 @@ VocabLearn-FE/
 ├── public/
 ├── src/
 │   ├── assets/
+│   ├── Account.tsx
+│   ├── api.ts
 │   ├── App.tsx
 │   ├── reviews.ts
 │   ├── App.css
@@ -121,7 +123,7 @@ https://github.com/23010865-huybui/VocabLearn-BE
 ## 9. Tiến độ hiện tại
 
 Đã triển khai bộ thẻ mẫu, hiển thị mức ghi nhớ và tiếp tục phiên ôn của khách.
-Dùng cùng nhánh backend feature/database-connection. Chạy backend trước khi mở giao diện.
+Dùng cùng nhánh backend feature/authentication. Chạy backend trước khi mở giao diện.
 
 ## 10. Kiểm thử
 
@@ -135,3 +137,15 @@ Chạy npm run lint và npm run build để kiểm tra mã nguồn và biên d�
 | Chọn Chưa nhớ, hoàn thành các thẻ khác | Từ sai xuất hiện lại cuối phiên |
 | Tải lại trang rồi chọn Đã nhớ cho thẻ luyện lại | Hoàn tất phiên, giữ lịch ôn ngày mai |
 | Dừng backend rồi tải lại trang | Hiện thông báo lỗi và nút Tải lại |
+
+## 11. Đăng nhập và kiểm thử trình duyệt
+
+Chọn Đăng nhập rồi chọn Đăng ký để tạo tài khoản. Dùng email và mật khẩu
+từ 8 ký tự, tối đa 72 byte. Khi đăng xuất, người học trở về hồ sơ khách cũ.
+Đăng nhập cùng tài khoản trên trình duyệt khác sẽ tiếp tục bộ thẻ của tài khoản.
+Thay đổi phiên được thông báo đến các tab cùng nguồn qua BroadcastChannel.
+
+Đặt hai repo cạnh nhau, cùng nhánh feature/authentication. Chạy npm ci ở cả hai,
+npm run build ở VocabLearn-BE rồi npm run test:ui ở VocabLearn-FE.
+Bài kiểm thử dùng Microsoft Edge đã cài trên máy và SQLite trong bộ nhớ.
+Nó kiểm tra đăng ký, đánh giá thẻ, đăng xuất, khôi phục chế độ khách và đăng nhập lại.
