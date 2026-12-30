@@ -35,6 +35,14 @@ try {
   page.setDefaultTimeout(8000);
   await page.goto(vite.resolvedUrls.local[0]);
   const button = (name) => page.getByRole("button", { name, exact: true });
+  const capture = async (name) => {
+    if (process.env.CAPTURE_AUTH)
+      await page.screenshot({
+        path: "docs/auth/" + name + ".png",
+        fullPage: true,
+        animations: "disabled",
+      });
+  };
   const card = (word) =>
     page.getByRole("heading", { name: word, exact: true }).waitFor();
   async function signIn(register) {
@@ -45,18 +53,46 @@ try {
     }
     await page.locator("[name=email]").fill("demo@example.test");
     await page.locator("[name=password]").fill("sample-only-pass");
+    await capture(register ? "01-register" : "03-login");
     await page.locator("button[type=submit]").click();
     await button("Đăng xuất").waitFor();
   }
   await card("commute");
   await signIn(true);
+  await button("Sửa hồ sơ").click();
+  await page.locator("[name=profileName]").fill("Minh Anh");
+  await capture("02-profile");
+  await button("Lưu thay đổi").click();
+  await page.locator(".account").getByText("Minh Anh").waitFor();
+  assert.equal(
+    (
+      await page.request.get(new URL("/api/admin/users", page.url()).href)
+    ).status(),
+    403,
+  );
   await button("Xem nghĩa").click();
   await button("Đã nhớ").click();
   await card("errand");
   await button("Đăng xuất").click();
   await card("commute");
   await page.setViewportSize({ width: 1280, height: 850 });
+  await button("Đăng nhập").click();
+  await page.locator(".switch").click();
+  await page.locator("[name=displayName]").fill("  MINH   ANH ");
+  await page.locator("[name=email]").fill("another@example.test");
+  await page.locator("[name=password]").fill("sample-only-pass");
+  await page.locator("button[type=submit]").click();
+  await page.getByText(/Tên hiển thị này đã được sử dụng/).waitFor();
+  assert.equal(
+    await page.locator("[name=email]").inputValue(),
+    "another@example.test",
+  );
+  await page.locator(".switch").click();
+  await button("Đóng").click();
+  console.log("PASS duplicate display name");
   await signIn(false);
+  await page.locator(".account").getByText("Minh Anh").waitFor();
+  await capture("04-learner");
   await card("errand");
   assert.equal(
     await page.evaluate(
@@ -114,6 +150,7 @@ try {
   await page.locator("[name=password]").fill("replacement-only");
   await page.locator("button[type=submit]").click();
   await page.getByRole("heading", { name: "Tổng quan", exact: true }).waitFor();
+  await capture("05-admin");
   await button("Chủ đề").click();
   await button("+ Thêm chủ đề").click();
   await page.getByLabel("Tên chủ đề").fill("Du lịch");

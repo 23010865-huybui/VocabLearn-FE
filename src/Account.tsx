@@ -1,7 +1,96 @@
 ﻿import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "./api";
 import "./Account.css";
-type User = { displayName: string; role: "admin" | "user" };
+type User = { email: string; displayName: string; role: "admin" | "user" };
+function Profile({
+  user,
+  onSaved,
+}: {
+  user: User;
+  onSaved: (user: User) => void;
+}) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const displayName = new FormData(event.currentTarget).get("profileName");
+    setSaving(true);
+    setError("");
+    try {
+      const response = await apiFetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ displayName }),
+      });
+      if (response.status === 409)
+        return setError("Tên hiển thị này đã được sử dụng.");
+      if (response.status === 400)
+        return setError("Nhập tên từ 1 đến 100 ký tự.");
+      if (response.status === 401) return changed();
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (!data.user) return changed();
+      onSaved(data.user);
+      modal.current?.close();
+    } catch {
+      setError("Không thể lưu hồ sơ. Hãy thử lại.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <>
+      <button
+        onClick={() => {
+          setError("");
+          modal.current?.querySelector("form")?.reset();
+          modal.current?.showModal();
+        }}
+      >
+        Sửa hồ sơ
+      </button>
+      <dialog
+        ref={modal}
+        aria-labelledby="profile-title"
+        onCancel={(e) => {
+          if (saving) e.preventDefault();
+        }}
+      >
+        <form onSubmit={save}>
+          <button
+            type="button"
+            className="close"
+            aria-label="Đóng hồ sơ"
+            disabled={saving}
+            onClick={() => modal.current?.close()}
+          >
+            ×
+          </button>
+          <h2 id="profile-title">Hồ sơ cá nhân</h2>
+          <p>{user.role === "admin" ? "Quản trị viên" : "Người học"}</p>
+          <label>
+            Email
+            <input readOnly value={user.email} />
+          </label>
+          <label>
+            Tên hiển thị
+            <input
+              name="profileName"
+              required
+              maxLength={100}
+              defaultValue={user.displayName}
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" disabled={saving}>
+            {saving ? "Đang lưu…" : "Lưu thay đổi"}
+          </button>
+        </form>
+      </dialog>
+    </>
+  );
+}
 type Mode = "login" | "register" | "forgot-password" | "reset-password";
 const titles = {
   login: "Đăng nhập",
@@ -112,6 +201,22 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
         changed();
         return;
       }
+      if (register && res.status === 409) {
+        const { code } = await res.json();
+        setError(
+          code === "DISPLAY_NAME_TAKEN"
+            ? "Tên hiển thị này đã được sử dụng. Hãy chọn tên khác."
+            : "Email này đã được đăng ký.",
+        );
+        dialog.current
+          ?.querySelector<HTMLInputElement>(
+            code === "DISPLAY_NAME_TAKEN"
+              ? "[name=displayName]"
+              : "[name=email]",
+          )
+          ?.select();
+        return;
+      }
       setError(
         res.status === 503
           ? "Chưa cấu hình dịch vụ gửi thư. Vui lòng liên hệ quản trị viên."
@@ -119,13 +224,11 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
             ? "Liên kết đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới."
             : res.status >= 500
               ? "Máy chủ đang bận. Hãy thử lại sau."
-              : res.status === 409
-                ? "Email này đã được đăng ký."
-                : res.status === 401
-                  ? "Email hoặc mật khẩu chưa đúng."
-                  : res.status === 429
-                    ? "Bạn đã thử nhiều lần. Vui lòng chờ một phút."
-                    : "Kiểm tra email, tên và mật khẩu (tối thiểu 8 ký tự, tối đa 72 byte).",
+              : res.status === 401
+                ? "Email hoặc mật khẩu chưa đúng."
+                : res.status === 429
+                  ? "Bạn đã thử nhiều lần. Vui lòng chờ một phút."
+                  : "Kiểm tra email, tên và mật khẩu (tối thiểu 8 ký tự, tối đa 72 byte).",
       );
     } catch {
       setError("Không kết nối được máy chủ.");
@@ -149,6 +252,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
       {user || expired ? (
         <>
           <strong>{user?.displayName ?? "Phiên đã hết hạn"}</strong>
+          {user && <Profile user={user} onSaved={setUser} />}
 
           <button disabled={busy} onClick={logout}>
             {expired ? "Về chế độ khách" : "Đăng xuất"}
@@ -197,7 +301,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
           </p>
           {register && (
             <label>
-              Tên hiển thị
+              Tên hiển thị (không trùng)
               <input
                 autoComplete="name"
                 name="displayName"
