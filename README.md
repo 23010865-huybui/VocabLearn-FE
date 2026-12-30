@@ -1,5 +1,14 @@
 ﻿# VocabLearn - Frontend
 
+## Quản trị · feature/admin
+
+Dùng nhánh feature/admin ở cả hai repo cho phiên bản này. Các hướng dẫn nhánh bên dưới mô tả từng mốc trước đây. Mở http://127.0.0.1:5173 và đăng nhập bằng tài khoản quản trị để mở tổng quan. Tài khoản người học vẫn vào bộ thẻ mẫu.
+
+1. Tạo chủ đề và từ vựng, sau đó chọn từ theo thứ tự trong bài học.
+2. Soạn câu hỏi trắc nghiệm cho bài, chọn đáp án đúng. Có thể sửa hoặc ẩn. Nếu câu đã có lịch sử, hãy ẩn và tạo câu mới.
+3. Tìm người học theo tên, email hoặc trạng thái. Khóa tài khoản thu hồi các phiên đăng nhập. Mở khóa yêu cầu đăng nhập lại.
+4. Thống kê đếm cả nội dung ẩn và chỉ tính phiên học có finished_at. Các lượt học thử không nằm trong chỉ số này. Việc đưa bài do Admin soạn vào giao diện học viên là phần tiếp theo.
+
 ## Sprint 1 · Ưu tiên chức năng đề xuất
 
 [22 phác thảo theo mã chức năng](SCREENS.md)

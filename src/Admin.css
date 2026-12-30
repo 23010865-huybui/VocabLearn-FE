@@ -1,0 +1,127 @@
+.admin-shell {
+  width: min(1050px, 94%);
+}
+.admin {
+  padding: 36px 0 60px;
+}
+.admin h1 {
+  margin: 8px 0 24px;
+}
+.admin nav,
+.admin .tools,
+.admin .entry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.admin button {
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+.admin button:disabled {
+  cursor: default;
+}
+.admin nav button[aria-pressed="false"],
+.admin .entry button:last-child,
+.admin form button[type="button"] {
+  background: #e0ede7;
+  color: #165342;
+}
+.admin nav button:hover,
+.admin .entry button:hover {
+  background: #194d40;
+  color: white;
+}
+.admin .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+.admin .metrics > div,
+.admin form,
+.admin .entry,
+.admin .grid-wrap {
+  background: white;
+  border: 1px solid #d5e5dd;
+  border-radius: 16px;
+  padding: 20px;
+}
+.admin .metrics strong {
+  display: block;
+  font-size: 36px;
+  color: #12624f;
+}
+.admin .entry > div,
+.admin .tools input {
+  flex: 1;
+  min-width: min(100%, 160px);
+  overflow-wrap: anywhere;
+}
+.admin .entry p {
+  margin: 0;
+}
+.admin .entry strong {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+.admin form {
+  max-width: 670px;
+}
+.admin form label {
+  display: block;
+  margin: 12px 0;
+}
+.admin fieldset {
+  min-width: 0;
+  border: 1px solid #bed3cb;
+  border-radius: 12px;
+  max-height: 320px;
+  overflow: auto;
+}
+.admin input:not([type="radio"], [type="checkbox"]),
+.admin select {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid #afc7ba;
+  background: white;
+  color: inherit;
+  border-radius: 10px;
+  font: inherit;
+}
+.admin form input:not([type="radio"], [type="checkbox"]),
+.admin form select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.admin input {
+  accent-color: #12624f;
+}
+.admin form .choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin .grid-wrap {
+  overflow: auto;
+}
+.admin table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.admin td,
+.admin th {
+  padding: 12px 8px;
+  border-bottom: 1px solid #d5e5dd;
+}
+.admin [role="alert"] {
+  color: #9c3622;
+}
+.admin [role="status"] {
+  color: #14614e;
+  font-weight: 600;
+}

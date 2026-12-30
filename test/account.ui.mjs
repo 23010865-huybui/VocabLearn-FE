@@ -106,6 +106,31 @@ try {
   await page.getByText(/Đã đặt lại mật khẩu/).waitFor();
   assert.equal(new URL(page.url()).hash, "");
   console.log("PASS forgot and reset password");
+  const { Database } = requireBE("./dist/database/database.module.js");
+  await app
+    .get(Database)
+    .run("UPDATE users SET role='admin' WHERE email=?", ["demo@example.test"]);
+  await page.locator("[name=email]").fill("demo@example.test");
+  await page.locator("[name=password]").fill("replacement-only");
+  await page.locator("button[type=submit]").click();
+  await page.getByRole("heading", { name: "Tổng quan", exact: true }).waitFor();
+  await button("Chủ đề").click();
+  await button("+ Thêm chủ đề").click();
+  await page.getByLabel("Tên chủ đề").fill("Du lịch");
+  await button("Lưu").click();
+  await page.getByText("Du lịch", { exact: true }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button("Tài khoản").click();
+  await page.getByText("demo@example.test", { exact: false }).waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+  );
+  await button("Đăng xuất").click();
+  await card("commute");
+  console.log("PASS admin dashboard, create topic, mobile accounts and logout");
   console.log("PASS registration, review, guest restoration and sign-in");
 } finally {
   await browser?.close();

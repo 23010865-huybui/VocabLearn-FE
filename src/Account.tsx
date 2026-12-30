@@ -15,7 +15,7 @@ function changed() {
   channel.close();
   window.location.reload();
 }
-export function Account() {
+export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>("login");
@@ -25,7 +25,7 @@ export function Account() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
-  const [count, setCount] = useState<number>();
+
   useEffect(() => {
     if (window.location.hash.startsWith("#reset=")) {
       resetToken.current = window.location.hash.slice(7);
@@ -42,25 +42,26 @@ export function Account() {
       if (!active) return;
       if (response.status === 401) {
         setExpired(true);
+        onRole(false);
         return;
       }
       if (!response.ok) throw new Error();
       const data = await response.json();
       if (!active) return;
       setUser(data.user);
-      if (data.user?.role === "admin") {
-        const summary = await apiFetch("/api/auth/admin/summary");
-        if (summary.ok && active) setCount((await summary.json()).users);
-      }
+      onRole(data.user?.role === "admin");
     }
     init().catch(() => {
-      if (active) setError("Không tải được tài khoản.");
+      if (active) {
+        onRole(false);
+        setError("Không tải được tài khoản.");
+      }
     });
     return () => {
       active = false;
       channel.close();
     };
-  }, []);
+  }, [onRole]);
   const register = mode === "register";
   const forgot = mode === "forgot-password";
   const reset = mode === "reset-password";
@@ -98,7 +99,7 @@ export function Account() {
             resetToken.current = "";
             setUser(null);
             setExpired(false);
-            setCount(undefined);
+            onRole(false);
           }
           switchMode("login");
           setNotice(
@@ -148,7 +149,7 @@ export function Account() {
       {user || expired ? (
         <>
           <strong>{user?.displayName ?? "Phiên đã hết hạn"}</strong>
-          {count !== undefined && <small>Quản trị · {count} tài khoản</small>}
+
           <button disabled={busy} onClick={logout}>
             {expired ? "Về chế độ khách" : "Đăng xuất"}
           </button>

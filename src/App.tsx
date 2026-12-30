@@ -1,4 +1,5 @@
-﻿import { Account } from "./Account";
+﻿import { Admin } from "./Admin";
+import { Account } from "./Account";
 import { type Card, loadDeck, requestDeck } from "./reviews";
 import { useEffect, useState } from "react";
 import "./App.css";
@@ -95,6 +96,18 @@ function CompletedLesson({ cards, next }: { cards: Card[]; next: number }) {
 }
 
 export default function App() {
+  const [admin, setAdmin] = useState<boolean>();
+  return (
+    <main className={admin ? "admin-shell" : undefined}>
+      <header>
+        <strong>VocabLearn</strong>
+        <Account onRole={setAdmin} />
+      </header>
+      {admin === undefined ? <p>Đang tải…</p> : admin ? <Admin /> : <Study />}
+    </main>
+  );
+}
+function Study() {
   const [cards, setCards] = useState<Card[]>([]);
   const [shown, reveal] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -144,11 +157,7 @@ export default function App() {
     }
   }
   return (
-    <main>
-      <header>
-        <strong>VocabLearn</strong>
-        <Account />
-      </header>
+    <>
       <h1>Sinh hoạt hằng ngày</h1>
       <p>Tiếng Anh · A2</p>
       {error ? (
@@ -196,6 +205,6 @@ export default function App() {
           </section>
         </>
       )}
-    </main>
+    </>
   );
 }
