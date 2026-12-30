@@ -1,5 +1,29 @@
 # VocabLearn - Frontend
 
+## Sprint 1 · Thiết kế dữ liệu và màn hình · 05/01/2027
+
+[Mở minh chứng Sprint 1 gồm ERD, 13 màn hình chính và phiếu duyệt](MINH-CHUNG.md)
+
+[Hồ sơ ngoại tuyến](sprint-1.html) · [25 phác thảo và luồng sử dụng](SCREENS.md)
+
+
+<a id="uu-tien"></a>
+
+### Thứ tự ưu tiên chức năng
+
+Ưu tiên P0 để người học hoàn thành một bài và biết từ nào cần ôn. P1 dùng dữ liệu từ các lượt học để theo dõi tiến độ. P2 và P3 mở rộng sau khi mentor duyệt luồng chính.
+
+Thực hiện từ trên xuống. P0 và P1 thuộc dự thảo chính. Đây là thứ tự triển khai đề xuất, chưa phải kết quả nghiệm thu.
+
+| Ưu tiên | Chức năng | Kết quả mong đợi |
+|---|---|---|
+| P0 · Nền tảng | FR-01, 09, 10 | Tài khoản, phân quyền và nội dung. Kiểm tra tài khoản bị khóa mất quyền truy cập. |
+| P0 · Luồng học | FR-03, 04, 11, 05, 07 | Chọn bài → lật thẻ → làm bài → chấm điểm → cập nhật lịch ôn riêng. |
+| P1 · Theo dõi | FR-02, 06, 08, 12 | Thiết lập, sổ tay và thống kê. Đếm một từ duy nhất dù xuất hiện trong nhiều bài. |
+| P2 · Xin duyệt | FR-13–16 | Học tiếp, nhiều nghĩa, gửi lại khi mất mạng và xem bài cũ. |
+| P3 · Mở rộng | FR-17–18 | Đã có bản thử khôi phục mật khẩu. Nhập Excel chưa triển khai. |
+
+
 ## 1. Giới thiệu dự án
 
 Website hỗ trợ học và ghi nhớ từ vựng tiếng Anh thông qua
