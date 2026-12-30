@@ -11,22 +11,41 @@ Nhánh `feature/auth-profile` ở cả FE và BE. Ảnh chụp từ Edge với t
 | Đăng xuất, đăng nhập lại | Sau đăng xuất, yêu cầu đổi tên trả 401. Đăng nhập lại thấy tên Minh Anh đã lưu. |
 | Phân quyền | Người học gọi GET /api/admin/users nhận 403. Tài khoản quản trị thử nghiệm xem được tổng quan và tạo chủ đề. |
 
-## Ảnh chạy thử
+## Minh chứng website trên Edge · 1920 × 1080
 
-### 1. Đăng ký trên điện thoại
-![Đăng ký ở kích thước điện thoại](01-register.png)
+Các ảnh được nhóm theo chức năng. Kiểm thử API đạt 10/10 ca trong 5 bộ. Trong phiên người học, GET /api/admin/users trả 403. Sau đăng xuất, GET /api/auth/me trả user bằng null.
 
-### 2. Đổi tên từ Học viên thành Minh Anh
-![Sửa hồ sơ](02-profile.png)
+### 1. Đăng ký tài khoản người học
 
-### 3. Đăng nhập lại sau khi đăng xuất
-![Đăng nhập](03-login.png)
+![Đăng ký tài khoản người học](desktop/01-register.png)
 
-### 4. Người học thấy tên đã lưu
-![Giao diện học viên](04-learner.png)
+### 2. Từ chối email trùng kể cả khi đổi chữ hoa, chữ thường
 
-### 5. Quản trị viên xem tổng quan
-![Tổng quan quản trị](05-admin.png)
+![Từ chối email trùng kể cả khi đổi chữ hoa, chữ thường](desktop/07-duplicate-email.png)
+
+### 3. Đăng nhập bằng tài khoản đã đăng ký
+
+![Đăng nhập bằng tài khoản đã đăng ký](desktop/03-login.png)
+
+### 4. Đổi tên hiển thị từ Học viên thành Minh Anh
+
+![Đổi tên hiển thị từ Học viên thành Minh Anh](desktop/02-profile.png)
+
+### 5. Tên mới vẫn hiển thị sau khi đăng nhập lại
+
+![Tên mới vẫn hiển thị sau khi đăng nhập lại](desktop/04-learner.png)
+
+### 6. Quản trị viên truy cập trang tổng quan
+
+![Quản trị viên truy cập trang tổng quan](desktop/05-admin.png)
+
+### 7. Sau đăng xuất, giao diện quay về chế độ khách
+
+![Sau đăng xuất, giao diện quay về chế độ khách](desktop/06-logout.png)
+
+## Kiểm tra bố cục hẹp · 390 × 844
+
+[Đăng ký](mobile/01-register.png) · [Sửa hồ sơ](mobile/02-profile.png)
 
 ## Chạy lại
 

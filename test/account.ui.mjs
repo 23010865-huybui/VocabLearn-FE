@@ -31,17 +31,25 @@ try {
   });
   await vite.listen();
   browser = await chromium.launch({ channel: "msedge", headless: true });
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const desktop = { width: 1920, height: 1080 };
+  const page = await browser.newPage({ viewport: desktop });
   page.setDefaultTimeout(8000);
   await page.goto(vite.resolvedUrls.local[0]);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const capture = async (name) => {
-    if (process.env.CAPTURE_AUTH)
-      await page.screenshot({
-        path: "docs/auth/" + name + ".png",
-        fullPage: true,
+    if (!process.env.CAPTURE_AUTH) return;
+    await page.evaluate(() => document.fonts.ready);
+    const shot = (folder) =>
+      page.screenshot({
+        path: "docs/auth/" + folder + "/" + name + ".png",
         animations: "disabled",
       });
+    await shot("desktop");
+    if (name === "01-register" || name === "02-profile") {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await shot("mobile");
+      await page.setViewportSize(desktop);
+    }
   };
   const card = (word) =>
     page.getByRole("heading", { name: word, exact: true }).waitFor();
@@ -75,7 +83,16 @@ try {
   await card("errand");
   await button("Đăng xuất").click();
   await card("commute");
-  await page.setViewportSize({ width: 1280, height: 850 });
+  await button("Đăng nhập").waitFor();
+  assert.equal(
+    (
+      await page.request
+        .get(new URL("/api/auth/me", page.url()).href)
+        .then((r) => r.json())
+    ).user,
+    null,
+  );
+  await capture("06-logout");
   await button("Đăng nhập").click();
   await page.locator(".switch").click();
   await page.locator("[name=displayName]").fill("  MINH   ANH ");
@@ -87,10 +104,20 @@ try {
     await page.locator("[name=email]").inputValue(),
     "another@example.test",
   );
+  await page.locator("[name=displayName]").fill("Học viên mới");
+  await page.locator("[name=email]").fill("DEMO@example.test");
+  const duplicate = page.waitForResponse((r) =>
+    r.url().endsWith("/api/auth/register"),
+  );
+  await page.locator("button[type=submit]").click();
+  assert.equal((await duplicate).status(), 409);
+  await page.getByText("Email này đã được đăng ký.").waitFor();
+  await capture("07-duplicate-email");
   await page.locator(".switch").click();
   await button("Đóng").click();
   console.log("PASS duplicate display name");
   await signIn(false);
+  await card("errand");
   await page.locator(".account").getByText("Minh Anh").waitFor();
   await capture("04-learner");
   await card("errand");
