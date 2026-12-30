@@ -278,3 +278,7 @@ Từ trái sang phải là mặt trước, mặt sau và lúc không còn từ �
 ![Chín trường hợp phản hồi](docs/wireframes/states.png)
 
 Khi mất phản hồi, giữ câu trả lời trong trang và gửi lại cùng mã lượt nếu duyệt FR-15. Khi tài khoản bị khóa, dừng tải dữ liệu riêng. Với nội dung bị ẩn, thông báo không còn khả dụng và cho quay về danh sách.
+
+## FR-17 · Khôi phục mật khẩu
+
+Đăng nhập → Quên mật khẩu? → Email → Gửi liên kết → Thông báo chung. Mở liên kết → Mật khẩu mới và nhập lại → Lưu mật khẩu mới → Đăng nhập. Nếu hai trường khác nhau, giữ form và báo lỗi. Nếu liên kết hết hạn hoặc đã dùng, quay về đăng nhập để yêu cầu liên kết mới.

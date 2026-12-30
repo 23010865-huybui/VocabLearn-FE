@@ -3,10 +3,17 @@ import { createServer } from "vite";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 process.env.NODE_ENV = "test";
+delete process.env.SMTP_HOST;
+delete process.env.FRONTEND_URL;
 const requireBE = createRequire(
   new URL("../../VocabLearn-BE/package.json", import.meta.url),
 );
 const { NestFactory } = requireBE("@nestjs/core");
+let resetLink;
+const mail = requireBE("./dist/modules/auth/reset-mail.js");
+mail.resetDelivery = () => async (_email, token) => {
+  resetLink = "#reset=" + token;
+};
 const { AppModule } = requireBE("./dist/app.module.js");
 const app = await NestFactory.create(AppModule, {
   logger: false,
@@ -57,6 +64,26 @@ try {
     ),
     false,
   );
+  await button("Đăng xuất").click();
+  await card("commute");
+  await button("Đăng nhập").click();
+  await button("Quên mật khẩu?").click();
+  await page.locator("[name=email]").fill("demo@example.test");
+  await button("Gửi liên kết").click();
+  await page.getByText(/Nếu email đã đăng ký/).waitFor();
+  assert.ok(resetLink);
+  await page.goto(
+    vite.resolvedUrls.local[0] + "?test=reset" + resetLink,
+  );
+  await page.locator("[name=password]").fill("replacement-only");
+  await page.locator("[name=confirm]").fill("mismatch-only");
+  await button("Lưu mật khẩu mới").click();
+  await page.getByText(/chưa khớp/).waitFor();
+  await page.locator("[name=confirm]").fill("replacement-only");
+  await button("Lưu mật khẩu mới").click();
+  await page.getByText(/Đã đặt lại mật khẩu/).waitFor();
+  assert.equal(new URL(page.url()).hash, "");
+  console.log("PASS forgot and reset password");
   console.log("PASS registration, review, guest restoration and sign-in");
 } finally {
   await browser?.close();

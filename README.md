@@ -178,3 +178,7 @@ Thay đổi phiên được thông báo đến các tab cùng nguồn qua Broadc
 npm run build ở VocabLearn-BE rồi npm run test:ui ở VocabLearn-FE.
 Bài kiểm thử dùng Microsoft Edge đã cài trên máy và SQLite trong bộ nhớ.
 Nó kiểm tra đăng ký, đánh giá thẻ, đăng xuất, khôi phục chế độ khách và đăng nhập lại.
+
+## FR-17 · Khôi phục mật khẩu trên nhánh feature/forgot-password
+
+Dùng cùng nhánh ở FE và BE. Chọn Đăng nhập → Quên mật khẩu? → nhập email đã đăng ký → Gửi liên kết. Trên máy phát triển không có SMTP, mở liên kết mới nhất trong VocabLearn-BE/.local-mail/reset.txt. Chỉ dùng tài khoản thử trên máy riêng, không chia sẻ tệp. Nhập mật khẩu mới hai lần rồi đăng nhập lại. Liên kết chỉ dùng được một lần trong 15 phút.

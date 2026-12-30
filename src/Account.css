@@ -73,3 +73,15 @@ header {
   gap: 14px;
   flex-wrap: wrap;
 }
+
+.account form > button.forgot {
+  width: auto;
+  margin: 8px 0 0 auto;
+  padding: 6px 0;
+  color: #12624f;
+  background: transparent;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.account dialog { max-height: 90dvh; overflow-y: auto; }
