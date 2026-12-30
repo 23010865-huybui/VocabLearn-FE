@@ -70,3 +70,28 @@ section div button:first-child {
 section div button:nth-child(2) {
   background: #12624f;
 }
+
+.completed div button:first-child,
+section > .leave-practice {
+  background: #def4e8;
+  color: #12513f;
+}
+section > .leave-practice {
+  margin-top: 14px;
+}
+.completed div button:first-child:hover,
+section > .leave-practice:hover {
+  background: #c6e9d8;
+}
+.completed ol {
+  text-align: left;
+  padding: 0;
+  list-style: none;
+}
+.completed li {
+  padding: 14px 0;
+  border-top: 1px solid #dae4df;
+}
+.completed li p {
+  margin: 4px 0 0;
+}

@@ -182,3 +182,7 @@ Nó kiểm tra đăng ký, đánh giá thẻ, đăng xuất, khôi phục chế 
 ## FR-17 · Khôi phục mật khẩu trên nhánh feature/forgot-password
 
 Dùng cùng nhánh ở FE và BE. Chọn Đăng nhập → Quên mật khẩu? → nhập email đã đăng ký → Gửi liên kết. Trên máy phát triển không có SMTP, mở liên kết mới nhất trong VocabLearn-BE/.local-mail/reset.txt. Chỉ dùng tài khoản thử trên máy riêng, không chia sẻ tệp. Nhập mật khẩu mới hai lần rồi đăng nhập lại. Liên kết chỉ dùng được một lần trong 15 phút.
+
+## Xem lại và học lại
+
+Khi hoàn thành bộ thẻ, chọn **Xem lại** để đọc từ, nghĩa và ví dụ. **Học lại** mở một lượt luyện thêm toàn bộ bộ thẻ. Thẻ chưa nhớ quay về cuối hàng. Kết thúc sớm hoặc tải lại trang sẽ bỏ lượt luyện thêm, giữ nguyên lịch và mức ghi nhớ đã lưu.

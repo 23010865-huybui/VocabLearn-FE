@@ -64,6 +64,30 @@ try {
     ),
     false,
   );
+  async function remember() {
+    await button("Xem nghĩa").click();
+    await button("Đã nhớ").click();
+  }
+  for (let i = 0; i < 5; i++) await remember();
+  await button("Xem lại").click();
+  assert.equal(await page.locator("#learned-words li").count(), 6);
+  const deck = async () =>
+    (await page.request.get(new URL("/api/cards", page.url()).href)).json();
+  const saved = await deck();
+  await button("Thu gọn").click();
+  await button("Học lại").click();
+  await button("Xem nghĩa").click();
+  await button("Chưa nhớ").click();
+  for (let i = 0; i < 5; i++) await remember();
+  await card(saved[0].word);
+  await remember();
+  await button("Xem lại").waitFor();
+  await button("Học lại").click();
+  await button("Kết thúc học lại").click();
+  await page.reload();
+  await button("Xem lại").waitFor();
+  assert.deepEqual(await deck(), saved);
+  console.log("PASS review list, retry, replay and saved schedule");
   await button("Đăng xuất").click();
   await card("commute");
   await button("Đăng nhập").click();
@@ -72,9 +96,7 @@ try {
   await button("Gửi liên kết").click();
   await page.getByText(/Nếu email đã đăng ký/).waitFor();
   assert.ok(resetLink);
-  await page.goto(
-    vite.resolvedUrls.local[0] + "?test=reset" + resetLink,
-  );
+  await page.goto(vite.resolvedUrls.local[0] + "?test=reset" + resetLink);
   await page.locator("[name=password]").fill("replacement-only");
   await page.locator("[name=confirm]").fill("mismatch-only");
   await button("Lưu mật khẩu mới").click();
