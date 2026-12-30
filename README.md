@@ -2,7 +2,7 @@
 
 ## Sprint 1 · Ưu tiên chức năng đề xuất
 
-[Phác thảo 13 màn hình theo mã chức năng](SCREENS.md)
+[22 phác thảo theo mã chức năng](SCREENS.md)
 
 1. Chốt ERD và quy tắc ôn. Hoàn thiện tài khoản, quyền và dữ liệu mẫu (FR-01, 09, 10).
 2. Làm luồng chọn bài → lật thẻ → trả lời → chấm → xem lịch (FR-03, 04, 05, 07, 11). Bắt đầu bằng trắc nghiệm Anh–Việt, sau đó bổ sung các dạng còn lại.

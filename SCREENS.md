@@ -97,7 +97,7 @@ Chọn nhiều chủ đề. Nếu mục tiêu không phải số nguyên dương
 ![Luyện tập (FR-05, đề xuất 15)](docs/wireframes/05.png)
 
 ```text
-│ Câu 1 / 1      airport nghĩa là gì?
+│ Câu 1 / 4      airport nghĩa là gì?
 │ ○ Sân bay         ○ Nhà ga
 │ [Tiếp theo]               [Nộp bài]
 │ Chưa nhận xác nhận → [Gửi lại]
