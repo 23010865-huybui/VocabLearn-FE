@@ -10,6 +10,23 @@
 4. Xin duyệt FR-13–16 trước khi triển khai. Để FR-17–18 sau phạm vi chính.
 
 
+Xem [22 phác thảo, bản mobile và các trạng thái](SCREENS.md).
+
+| Ưu tiên | Phạm vi và tiêu chí kiểm tra |
+|---|---|
+| P0 | FR-01, 09, 10 → 03, 04 → 11, 05, 07. Học viên chọn bài, làm bài và nhận lịch ôn riêng. |
+| P1 | FR-02, 06, 08, 12. Lưu thiết lập, sổ tay và đối chiếu báo cáo với lịch sử. Vẫn thuộc phạm vi chính. |
+| P2 | FR-13–16. Xin duyệt học tiếp, nhiều nghĩa, gửi lại và xem bài cũ. |
+| P3 | FR-17–18. Khôi phục mật khẩu và nhập Excel nếu mở rộng. |
+
+### Cách trình bày bản thiết kế
+
+1. Mở SPRINT-1.md của BE, phân biệt ERD hiện tại và thiết kế đề xuất. Mở SCREENS.md của FE, đi qua 16 → 03 → 04 → 05 → 06 → 07.
+2. Đối chiếu ca hai người học cùng từ và gửi lại một lượt. Ghi quyết định vào bảng trong docs/business-rules.md của BE.
+3. Nếu chạy thử, đăng ký rồi lật một thẻ và tải lại. Bản demo dùng tự đánh giá để đổi lịch trong guest_reviews. Thiết kế chính thức dự kiến chỉ đổi lịch sau khi máy chủ chấm bài.
+
+Nhánh tài liệu là feature/sprint1-design, phát triển từ feature/authentication. Lệnh clone bên dưới dùng sau khi nhánh tài liệu được đẩy lên GitHub. Nếu đã có hai repo local, mở nhánh hiện có bằng `git switch feature/sprint1-design`.
+
 ## 1. Giới thiệu dự án
 
 Website hỗ trợ học và ghi nhớ từ vựng tiếng Anh thông qua
@@ -72,7 +89,7 @@ React dùng Fetch API và CSS. Khi triển khai web cần cấu hình chuyển t
 ### Clone dự án
 
 ```bash
-git clone -b feature/authentication https://github.com/23010865-huybui/VocabLearn-FE.git
+git clone -b feature/sprint1-design https://github.com/23010865-huybui/VocabLearn-FE.git
 cd VocabLearn-FE
 ```
 
@@ -101,6 +118,8 @@ npm run build
 ```text
 VocabLearn-FE/
 ├── public/
+├── SCREENS.md
+├── docs/wireframes/
 ├── src/
 │   ├── assets/
 │   ├── Account.tsx
@@ -133,7 +152,7 @@ https://github.com/23010865-huybui/VocabLearn-BE
 ## 9. Tiến độ hiện tại
 
 Đã triển khai bộ thẻ mẫu, hiển thị mức ghi nhớ và tiếp tục phiên ôn của khách.
-Dùng cùng nhánh backend feature/authentication. Chạy backend trước khi mở giao diện.
+Dùng cùng nhánh backend feature/sprint1-design. Chạy backend trước khi mở giao diện.
 
 ## 10. Kiểm thử
 
@@ -155,7 +174,7 @@ từ 8 ký tự, tối đa 72 byte. Khi đăng xuất, người học trở về
 Đăng nhập cùng tài khoản trên trình duyệt khác sẽ tiếp tục bộ thẻ của tài khoản.
 Thay đổi phiên được thông báo đến các tab cùng nguồn qua BroadcastChannel.
 
-Đặt hai repo cạnh nhau, cùng nhánh feature/authentication. Chạy npm ci ở cả hai,
+Đặt hai repo cạnh nhau, cùng nhánh feature/sprint1-design. Chạy npm ci ở cả hai,
 npm run build ở VocabLearn-BE rồi npm run test:ui ở VocabLearn-FE.
 Bài kiểm thử dùng Microsoft Edge đã cài trên máy và SQLite trong bộ nhớ.
 Nó kiểm tra đăng ký, đánh giá thẻ, đăng xuất, khôi phục chế độ khách và đăng nhập lại.
