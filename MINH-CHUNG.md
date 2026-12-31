@@ -125,6 +125,10 @@ erDiagram
 <a id="lien-ket-the"></a>
 ### Liên kết câu hỏi với thẻ từ
 
+**Đề xuất của em.** `quiz_id` xác định đề, còn mỗi bài có thể chứa nhiều thẻ. Vì vậy, khi người học trả lời sai, chỉ biết đề sẽ không đủ để chọn đúng từ cần ôn. Với phạm vi hiện tại, mỗi câu kiểm tra tối đa một thẻ. Em chọn lưu khóa ngoại trực tiếp để lấy thẻ khi chấm mà không cần nối thêm bảng. Nếu sau này một câu kiểm tra nhiều thẻ, có thể dùng bảng liên kết với khóa ghép `(question_id, card_id)`.
+
+**Kết quả kiểm tra trên SQLite.** Trong bài thử có một câu gắn thẻ và một câu tổng hợp, người học trả lời đúng cả hai, được 2/2 điểm và chỉ có một lịch ôn cho đúng thẻ đã gắn. API cũng từ chối thẻ thuộc bài khác. Kịch bản nằm trong `VocabLearn-BE/test/platform.e2e-spec.ts`.
+
 Mỗi câu hỏi có một trường **questions.card_id** tham chiếu **vocabulary.id**. Một thẻ có thể được dùng cho nhiều câu. Nếu xóa thẻ, ON DELETE SET NULL giữ lại câu hỏi. Các liên kết cũ được chuyển từ question_words sang cột mới.
 
 | Tình huống | Cách xử lý |
