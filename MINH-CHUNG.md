@@ -127,7 +127,7 @@ erDiagram
 
 **Đề xuất của em.** `quiz_id` xác định đề, còn mỗi bài có thể chứa nhiều thẻ. Vì vậy, khi người học trả lời sai, chỉ biết đề sẽ không đủ để chọn đúng từ cần ôn. Với phạm vi hiện tại, mỗi câu kiểm tra tối đa một thẻ. Em chọn lưu khóa ngoại trực tiếp để lấy thẻ khi chấm mà không cần nối thêm bảng. Nếu sau này một câu kiểm tra nhiều thẻ, có thể dùng bảng liên kết với khóa ghép `(question_id, card_id)`.
 
-**Kết quả kiểm tra trên SQLite.** Trong bài thử có một câu gắn thẻ và một câu tổng hợp, người học trả lời đúng cả hai, được 2/2 điểm và chỉ có một lịch ôn cho đúng thẻ đã gắn. API cũng từ chối thẻ thuộc bài khác. Kịch bản nằm trong `VocabLearn-BE/test/platform.e2e-spec.ts`.
+**Kết quả kiểm tra trên SQLite.** Trong bài thử có một câu gắn thẻ và một câu tổng hợp, người học trả lời đúng cả hai, được 2/2 điểm và chỉ có một lịch ôn cho đúng thẻ đã gắn. API cũng từ chối thẻ thuộc bài khác. [Xem kiểm thử chấm bài](https://github.com/23010865-huybui/VocabLearn-BE/blob/cfa76ec0c2305ad93a7d14d5794843439108d4a6/test/platform.e2e-spec.ts#L138-L152) · [Chuyển dữ liệu và thêm khóa ngoại](https://github.com/23010865-huybui/VocabLearn-BE/blob/cfa76ec0c2305ad93a7d14d5794843439108d4a6/src/database/platform.ts#L159) · [Chọn thẻ theo bài](https://github.com/23010865-huybui/VocabLearn-FE/commit/d49c4e29444294527f840a42a9bbb19396bf2782)
 
 Mỗi câu hỏi có một trường **questions.card_id** tham chiếu **vocabulary.id**. Một thẻ có thể được dùng cho nhiều câu. Nếu xóa thẻ, ON DELETE SET NULL giữ lại câu hỏi. Các liên kết cũ được chuyển từ question_words sang cột mới.
 
