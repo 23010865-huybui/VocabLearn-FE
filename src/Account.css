@@ -84,4 +84,86 @@ header {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.account dialog { max-height: 90dvh; overflow-y: auto; }
+.account dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.profile-photo,
+.photo-editor span {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.photo-editor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0;
+}
+.photo-editor .profile-photo,
+.photo-editor span {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 26px;
+  background: #d7eee4;
+}
+.photo-editor button {
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.photo-editor button + button {
+  background: transparent;
+  color: #983a25;
+}
+.photo-editor p {
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+.account dialog:has(#profile-title) {
+  max-height: 92dvh;
+  max-width: 94vw;
+}
+.account input[type="date"] {
+  min-width: 0;
+}
+
+.account dialog:has(#profile-title) {
+  width: min(680px, 94vw);
+  box-sizing: border-box;
+}
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+.account .profile-fields select {
+  box-sizing: border-box;
+  width: 100%;
+  background: #f9fbf9;
+  border: 1px solid #c9dad4;
+  color: #163e36;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  margin-top: 6px;
+}
+.profile-fields input,
+.profile-fields select {
+  height: 50px;
+}
+.profile-help {
+  font-size: 13px;
+  margin: 15px 0 0;
+}
+@media (max-width: 620px) {
+  .profile-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

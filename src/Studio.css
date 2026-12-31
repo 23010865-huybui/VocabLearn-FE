@@ -149,14 +149,7 @@ header .account > button:nth-of-type(2) {
   background: #11373066;
   backdrop-filter: blur(5px);
 }
-.account dialog h2:before {
-  content: "VocabLearn";
-  display: block;
-  font-size: 14px;
-  letter-spacing: 0;
-  color: #16735d;
-  margin-bottom: 14px;
-}
+
 .account dialog input {
   background: #f9fbf9;
   color: #163e36;
@@ -217,5 +210,525 @@ header .account > button:nth-of-type(2) {
   }
   .account dialog {
     padding: 22px;
+  }
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 0% 60%, #d9efe5, transparent 50%),
+    radial-gradient(ellipse at 100% 12%, #fff0cf80, transparent 44%), #f7f8f4;
+}
+header .account > button,
+.account footer button,
+.photo-editor button,
+.card-meta strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+header .account > strong {
+  margin-right: 8px;
+}
+header .account > button,
+.word-card button,
+.account button[type="submit"] {
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s;
+}
+header .account > button:first-of-type,
+.word-card > button,
+.account button[type="submit"] {
+  background: #106852;
+  box-shadow: 0 4px 10px #104f4817;
+}
+header .account > button:first-of-type:hover,
+.word-card > button:hover,
+.account button[type="submit"]:hover {
+  background: #0a5042;
+  box-shadow: 0 6px 14px #104f4830;
+}
+.studio {
+  margin-top: clamp(38px, 10vh, 140px);
+}
+.study-stage .word-card {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 50%, #f7fbf9, white 68%);
+  box-shadow:
+    0 6px 0 -1px #e4efe9,
+    0 12px 0 -3px #fff,
+    0 22px 40px #143f3212;
+}
+.word-card .card-meta strong svg {
+  color: #1a8569;
+}
+.word-card .card-meta small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0;
+  background: #edf7f1;
+}
+.word-card .memory-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin: 0;
+}
+.memory-dots em {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #bed6ca;
+}
+.memory-dots .filled {
+  background: #198367;
+}
+.word-card h2 {
+  color: #103e35;
+}
+.word-card p[lang="en"] {
+  font-style: italic;
+  font-size: 18px;
+}
+.account dialog {
+  --pad: 32px;
+  --cover: 126px;
+  padding: 0;
+  width: min(500px, 94vw);
+  background: white;
+  box-shadow: 0 28px 90px #09272445;
+  border-radius: 24px;
+  scrollbar-width: thin;
+}
+.account dialog::backdrop {
+  background: #0c27236b;
+  backdrop-filter: blur(7px);
+}
+.account dialog form {
+  padding: 0 var(--pad) 24px;
+  position: relative;
+}
+.account-cover {
+  background: #104f48 url("./assets/hills.svg") no-repeat right bottom;
+  background-size: auto 100%;
+  margin: 0 calc(-1 * var(--pad)) 22px;
+  padding: 0 var(--pad);
+  height: var(--cover);
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  flex-direction: column;
+  isolation: isolate;
+  position: relative;
+}
+.account-cover:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #104f48 14%,
+    #104f48bb 40%,
+    transparent 78%
+  );
+  z-index: -1;
+}
+.account dialog .account-cover h2 {
+  color: white;
+  font-size: 28px;
+  line-height: 1.22;
+  letter-spacing: -0.8px;
+  max-width: 76%;
+  text-wrap: balance;
+}
+.account-cover h2:before {
+  content: "VOCABLEARN";
+  display: block;
+  color: #c6efca;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.account .account-cover p {
+  margin: 6px 0 0;
+  color: #d0f0dc;
+  font-size: 14px;
+}
+.account form .close {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 15px;
+  float: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  background: #0a342e66;
+  line-height: 1;
+  font-size: 24px;
+}
+.account form .close:hover {
+  background: #072b27;
+}
+.account dialog:has(#profile-title) {
+  width: min(704px, 94vw);
+}
+.account dialog:has(#profile-title) form {
+  padding-bottom: 0;
+}
+.photo-editor {
+  margin: 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e7efea;
+  gap: 18px;
+}
+.photo-editor .profile-photo,
+.photo-editor span {
+  width: 76px;
+  height: 76px;
+  box-shadow:
+    0 0 0 4px white,
+    0 0 0 5px #d8e8df;
+  margin-left: 5px;
+}
+.photo-editor button:first-of-type {
+  background: #e3f4ec;
+  color: #0f614e;
+}
+.photo-editor button:hover {
+  background: #d7eae3;
+}
+.photo-editor p {
+  margin-top: 8px;
+}
+.account label {
+  font-size: 14px;
+  color: #304f48;
+}
+.account label svg {
+  vertical-align: -3px;
+  margin-right: 7px;
+  color: #41806d;
+}
+.account dialog input,
+.account .profile-fields select {
+  font-size: 15px;
+  font-weight: 400;
+  border-color: #d6e2dc;
+  background: #fcfdfc;
+  border-radius: 11px;
+  height: 46px;
+}
+.account dialog :is(input, select):focus-visible {
+  outline: 0;
+  border-color: #248566;
+  box-shadow: 0 0 0 3px #2586691a;
+}
+.account dialog input:read-only {
+  background: #f0f4f2;
+  color: #62766f;
+}
+.account .profile-fields small {
+  font-weight: 400;
+  font-size: 12px;
+  padding: 0;
+  background: none;
+}
+.profile-help {
+  font-size: 12px;
+  margin: 14px 0;
+  color: #637770;
+}
+.account footer {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  display: flex;
+  justify-content: end;
+  gap: 10px;
+  padding: 16px 0 20px;
+  border-top: 1px solid #e4ebe7;
+}
+.account footer button {
+  padding: 12px 21px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.account footer button[type="button"] {
+  background: #eef3f0;
+  color: #37594f;
+}
+.account dialog [role="status"] {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+.account dialog [role="alert"] {
+  padding: 10px 12px;
+  background: #fff2eb;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.account dialog .switch {
+  font-size: 14px;
+  margin-top: 5px;
+  padding-bottom: 0;
+}
+@media (max-height: 820px), (max-width: 620px) {
+  .account dialog {
+    --pad: 22px;
+    --cover: 106px;
+  }
+  .account-cover {
+    margin-bottom: 16px;
+  }
+  .account dialog .account-cover h2 {
+    font-size: 24px;
+  }
+  .photo-editor {
+    padding-bottom: 14px;
+  }
+  .photo-editor .profile-photo,
+  .photo-editor span {
+    height: 60px;
+    width: 60px;
+  }
+  .account label {
+    margin-top: 10px;
+  }
+  .account footer {
+    padding: 12px 0;
+  }
+}
+@media (max-width: 800px) {
+  .studio {
+    margin: 24px auto;
+  }
+  .word-card .card-meta small {
+    font-size: 12px;
+  }
+  .card-meta .memory-dots {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .account dialog {
+    --pad: 18px;
+    --cover: 114px;
+  }
+  .account-cover:before {
+    background: linear-gradient(
+      90deg,
+      #104f48 0%,
+      #104f48cf 39%,
+      transparent 100%
+    );
+  }
+  .account footer {
+    position: static;
+  }
+  .account dialog:has(#profile-title) {
+    --cover: 98px;
+    max-height: 95dvh;
+  }
+  .account .profile-fields :is(input, select) {
+    margin-top: 4px;
+    height: 44px;
+    padding: 9px;
+  }
+  .profile-help {
+    margin: 10px 0;
+  }
+  .account .profile-fields small {
+    margin-top: 2px;
+  }
+  .account footer button[type="submit"] {
+    flex: 1;
+  }
+  .account form .close {
+    right: 10px;
+    top: 10px;
+  }
+  .account .profile-fields input,
+  .account .profile-fields select {
+    font-size: 16px;
+  }
+  header .account {
+    gap: 7px;
+  }
+  header .account > button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  header .account > strong {
+    margin: 0;
+  }
+  .word-card .card-meta strong {
+    font-size: 14px;
+  }
+  .photo-editor {
+    gap: 12px;
+  }
+  .photo-editor button {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 380px) and (max-width: 620px) {
+  .profile-fields {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  .profile-fields label {
+    grid-column: 1/-1;
+  }
+  .profile-fields label:has([name="birthDate"]),
+  .profile-fields label:has([name="gender"]) {
+    grid-column: auto;
+  }
+}
+
+/* The compact dialog keeps the illustration above the form. */
+.profile-sheet .identity {
+  display: none;
+}
+@media (min-width: 900px) {
+  .account dialog.profile-sheet:has(#profile-title) {
+    width: min(936px, 94vw);
+    border-radius: 28px;
+  }
+  .account dialog.profile-sheet form {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 38px;
+    padding: 0 38px 0 0;
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  .profile-sheet form > :not(.photo-editor, .close) {
+    grid-column: 2;
+  }
+  .profile-sheet .photo-editor {
+    grid-column: 1;
+    grid-row: 1 / 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-sizing: border-box;
+    padding: 54px 22px 155px;
+    margin: 0;
+    border: 0;
+    gap: 21px;
+    background: #104f48 url("./assets/hills.svg") right bottom / auto 145px
+      no-repeat;
+    color: white;
+    min-width: 0;
+  }
+  .profile-sheet .photo-editor :is(span, .profile-photo) {
+    width: 112px;
+    height: 112px;
+    font-size: 44px;
+    margin: 0;
+    box-shadow:
+      0 0 0 4px #ffffff,
+      0 0 0 10px #ffffff17,
+      0 12px 28px #092f2d40;
+  }
+  .profile-sheet .identity {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 25px;
+  }
+  .profile-sheet .identity strong {
+    font-size: 23px;
+    letter-spacing: -0.4px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .profile-sheet .identity small {
+    margin: 0;
+    padding: 4px 13px;
+    color: #d4f2ce;
+    background: #ffffff17;
+    font-weight: 500;
+  }
+  .profile-sheet .photo-tools {
+    max-width: 100%;
+  }
+  .profile-sheet .photo-tools button:first-of-type {
+    background: white;
+    color: #135747;
+    padding: 10px 15px;
+  }
+  .profile-sheet .photo-tools button:first-of-type:hover {
+    background: #def3e8;
+  }
+  .profile-sheet .photo-tools button + button {
+    color: #fff;
+    border: 1px solid #ffffff48;
+    margin-left: 8px;
+    padding: 9px 12px;
+  }
+  .profile-sheet .photo-tools button + button:hover {
+    background: #ffffff20;
+  }
+  .profile-sheet .photo-tools p {
+    color: #c5ded7;
+    margin-top: 14px;
+  }
+  .profile-sheet .account-cover {
+    background: none;
+    padding: 0;
+    height: auto;
+    margin: 34px 0 6px;
+  }
+  .profile-sheet .account-cover:before,
+  .profile-sheet .account-cover p {
+    display: none;
+  }
+  .account .profile-sheet .account-cover h2 {
+    color: #153c34;
+    max-width: 100%;
+    font-size: 30px;
+  }
+  .profile-sheet .account-cover h2:before {
+    color: #237761;
+    margin-bottom: 6px;
+  }
+  .account .profile-sheet form .close {
+    top: 24px;
+    right: 26px;
+    background: #eff5f2;
+    color: #285f51;
+  }
+  .account .profile-sheet form .close:hover {
+    background: #dbece2;
+  }
+  .profile-sheet .profile-fields {
+    gap: 0 20px;
+  }
+  .profile-sheet .profile-fields label {
+    margin-top: 18px;
+  }
+  .profile-sheet .profile-fields input,
+  .profile-sheet .profile-fields select {
+    margin-top: 8px;
+    height: 48px;
+  }
+  .profile-sheet .profile-help {
+    margin: 18px 0 22px;
+  }
+  .profile-sheet footer {
+    position: static;
+    align-self: end;
+    padding: 20px 0 28px;
   }
 }

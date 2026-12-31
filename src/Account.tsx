@@ -1,7 +1,101 @@
 ﻿import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "./api";
 import "./Account.css";
-type User = { email: string; displayName: string; role: "admin" | "user" };
+
+const paths = {
+  lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3",
+  mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  person: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0",
+  phone: "M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4c-1 3-9 0-13-4S1 4 4 3Z",
+  place:
+    "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  date: "M3 5h18v16H3zM7 3v5m10-5v5M3 11h18m-13 5h2",
+  gender:
+    "M14 13a5 5 0 1 1-10 0 5 5 0 1 1 10 0Zm-5 5v5m-3-2h6m0-12 7-6m-5 0h5v5",
+  edit: "M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4",
+  exit: "M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5",
+  photo: "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z",
+  check: "m4 12 5 5L20 6",
+};
+function Icon({ name }: { name: keyof typeof paths }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+function Avatar({ value }: { value: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const bytes = Uint8ClampedArray.from(atob(value), (c) => c.charCodeAt(0));
+    ref.current
+      ?.getContext("2d")
+      ?.putImageData(new ImageData(bytes, 128, 128), 0, 0);
+  }, [value]);
+  return (
+    <canvas
+      className="profile-photo"
+      ref={ref}
+      width={128}
+      height={128}
+      role="img"
+      aria-label="Ảnh đại diện"
+    />
+  );
+}
+async function readAvatar(file: File) {
+  if (
+    !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+    file.size > 5 * 1024 * 1024
+  )
+    throw new Error();
+  const bitmap = await createImageBitmap(file);
+  try {
+    const size = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(
+      bitmap,
+      (bitmap.width - size) / 2,
+      (bitmap.height - size) / 2,
+      size,
+      size,
+      0,
+      0,
+      128,
+      128,
+    );
+    const pixels = ctx.getImageData(0, 0, 128, 128).data;
+    let raw = "";
+    for (let offset = 0; offset < pixels.length; offset += 4096)
+      raw += String.fromCharCode(...pixels.subarray(offset, offset + 4096));
+    return btoa(raw);
+  } finally {
+    bitmap.close();
+  }
+}
+type User = {
+  id: string;
+  avatar: string | null;
+  birthDate: string | null;
+  phone: string | null;
+  gender: string | null;
+  hometown: string | null;
+  email: string;
+  displayName: string;
+  role: "admin" | "user";
+};
 function Profile({
   user,
   onSaved,
@@ -12,21 +106,66 @@ function Profile({
   const modal = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const [previewName, setPreviewName] = useState(user.displayName);
+  const [today, setToday] = useState("");
+  const [birthday, setBirthday] = useState(user.birthDate ?? "");
+  const [avatar, setAvatar] = useState(user.avatar);
+  const [reading, setReading] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  async function selectPhoto(file?: File) {
+    if (!file) return;
+    setReading(true);
+    setError("");
+    try {
+      setAvatar(await readAvatar(file));
+    } catch {
+      setError("Không đọc được ảnh. Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.");
+    } finally {
+      setReading(false);
+    }
+  }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const displayName = new FormData(event.currentTarget).get("profileName");
+    if (reading || saving) return;
+    const form = new FormData(event.currentTarget);
+    const displayName = form.get("profileName");
+    const birthDate = form.get("birthDate") || null;
     setSaving(true);
     setError("");
     try {
       const response = await apiFetch("/api/auth/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ displayName }),
+        body: JSON.stringify({
+          displayName,
+          birthDate,
+          phone: form.get("phone") || null,
+          gender: form.get("gender") || null,
+          hometown: form.get("hometown") || null,
+          avatar: avatar === user.avatar ? undefined : avatar,
+        }),
       });
       if (response.status === 409)
         return setError("Tên hiển thị này đã được sử dụng.");
-      if (response.status === 400)
-        return setError("Nhập tên từ 1 đến 100 ký tự.");
+      if (response.status === 400) {
+        const { code } = await response.json();
+        if (code === "INVALID_PHONE")
+          return setError(
+            "Nhập số điện thoại bắt đầu bằng 0 (10–11 chữ số) hoặc mã quốc gia như +84.",
+          );
+        if (code === "INVALID_GENDER")
+          return setError("Vui lòng chọn lại giới tính.");
+        if (code === "INVALID_HOMETOWN")
+          return setError("Quê quán tối đa 120 ký tự.");
+        return setError(
+          code === "INVALID_DATE"
+            ? "Ngày sinh không hợp lệ."
+            : code === "INVALID_AVATAR"
+              ? "Ảnh không hợp lệ."
+              : "Nhập tên từ 1 đến 100 ký tự.",
+        );
+      }
       if (response.status === 401) return changed();
       if (!response.ok) throw new Error();
       const data = await response.json();
@@ -44,48 +183,187 @@ function Profile({
       <button
         onClick={() => {
           setError("");
+          setAvatar(user.avatar);
+          setPreviewName(user.displayName);
+          setBirthday(user.birthDate ?? "");
+          setToday(
+            new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
+          );
           modal.current?.querySelector("form")?.reset();
           modal.current?.showModal();
         }}
       >
+        <Icon name="edit" />
         Sửa hồ sơ
       </button>
       <dialog
+        className="profile-sheet"
         ref={modal}
         aria-labelledby="profile-title"
         onCancel={(e) => {
-          if (saving) e.preventDefault();
+          if (saving || reading) e.preventDefault();
         }}
       >
-        <form onSubmit={save}>
+        <form
+          key={JSON.stringify([
+            user.birthDate,
+            user.displayName,
+            user.phone,
+            user.gender,
+            user.hometown,
+          ])}
+          onSubmit={save}
+        >
           <button
             type="button"
             className="close"
             aria-label="Đóng hồ sơ"
-            disabled={saving}
+            disabled={saving || reading}
             onClick={() => modal.current?.close()}
           >
             ×
           </button>
-          <h2 id="profile-title">Hồ sơ cá nhân</h2>
-          <p>{user.role === "admin" ? "Quản trị viên" : "Người học"}</p>
-          <label>
-            Email
-            <input readOnly value={user.email} />
-          </label>
-          <label>
-            Tên hiển thị
-            <input
-              name="profileName"
-              required
-              maxLength={100}
-              defaultValue={user.displayName}
-            />
-          </label>
+          <div className="account-cover">
+            <h2 id="profile-title">Hồ sơ cá nhân</h2>
+            <p>{user.role === "admin" ? "Quản trị viên" : "Người học"}</p>
+          </div>
+
+          <div className="photo-editor">
+            {avatar ? (
+              <Avatar value={avatar} />
+            ) : (
+              <span aria-hidden="true">
+                {(previewName.trim() || user.displayName)
+                  .slice(0, 1)
+                  .toUpperCase()}
+              </span>
+            )}
+            <div className="photo-tools">
+              <div className="identity">
+                <strong>{previewName.trim() || user.displayName}</strong>
+                <small>
+                  {user.role === "admin" ? "Quản trị viên" : "Người học"}
+                </small>
+              </div>
+              <input
+                hidden
+                style={{ display: "none" }}
+                type="file"
+                ref={picker}
+                accept="image/png,image/jpeg,image/webp"
+                aria-label="Tệp ảnh đại diện"
+                onChange={(e) => {
+                  void selectPhoto(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                disabled={saving || reading}
+                onClick={() => picker.current?.click()}
+              >
+                <Icon name="photo" />
+                {reading ? "Đang đọc…" : avatar ? "Thay ảnh" : "Chọn ảnh"}
+              </button>
+              {avatar && (
+                <button
+                  type="button"
+                  disabled={saving || reading}
+                  onClick={() => setAvatar(null)}
+                >
+                  Xóa ảnh
+                </button>
+              )}
+              <p>JPG, PNG, WebP · Tối đa 5 MB</p>
+            </div>
+          </div>
+          <div className="profile-fields">
+            <label>
+              <Icon name="mail" />
+              Email
+              <input readOnly value={user.email} />
+            </label>
+            <label>
+              <Icon name="person" />
+              Tên hiển thị
+              <input
+                name="profileName"
+                onChange={(e) => setPreviewName(e.currentTarget.value)}
+                required
+                maxLength={100}
+                defaultValue={user.displayName}
+              />
+            </label>
+
+            <label>
+              <Icon name="date" />
+              Ngày sinh
+              <input
+                name="birthDate"
+                type="date"
+                min="1900-01-01"
+                max={today}
+                value={birthday}
+                onChange={(e) => setBirthday(e.currentTarget.value)}
+              />
+              {birthday && (
+                <small>
+                  Ngày sinh: {birthday.split("-").reverse().join("/")}
+                </small>
+              )}
+            </label>
+
+            <label>
+              <Icon name="gender" />
+              Giới tính
+              <select name="gender" defaultValue={user.gender ?? ""}>
+                <option value="">Chưa chọn</option>
+                <option value="male">Nam</option>
+                <option value="female">Nữ</option>
+                <option value="other">Khác</option>
+                <option value="undisclosed">Không muốn chia sẻ</option>
+              </select>
+            </label>
+            <label>
+              <Icon name="phone" />
+              Số điện thoại
+              <input
+                type="tel"
+                autoComplete="tel"
+                name="phone"
+                maxLength={24}
+                placeholder="0… hoặc +84…"
+                defaultValue={user.phone ?? ""}
+              />
+            </label>
+            <label>
+              <Icon name="place" />
+              Quê quán
+              <input
+                name="hometown"
+                maxLength={120}
+                placeholder="Tỉnh, thành phố"
+                defaultValue={user.hometown ?? ""}
+              />
+            </label>
+          </div>
+          <p className="profile-help">
+            Chỉ tên hiển thị là bắt buộc. Email dùng để đăng nhập.
+          </p>
           {error && <p role="alert">{error}</p>}
-          <button type="submit" disabled={saving}>
-            {saving ? "Đang lưu…" : "Lưu thay đổi"}
-          </button>
+          <footer>
+            <button
+              type="button"
+              disabled={saving || reading}
+              onClick={() => modal.current?.close()}
+            >
+              Hủy
+            </button>
+            <button type="submit" disabled={saving || reading}>
+              <Icon name="check" />
+              {saving ? "Đang lưu…" : "Lưu thay đổi"}
+            </button>
+          </footer>
         </form>
       </dialog>
     </>
@@ -104,10 +382,16 @@ function changed() {
   channel.close();
   window.location.reload();
 }
-export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
-  const [open, setOpen] = useState(false);
+export function Account({
+  onRole,
+  onIdentity,
+}: {
+  onRole: (admin: boolean) => void;
+  onIdentity: (value: User | null) => void;
+}) {
+  const [open, setOpen] = useState(()=>window.location.hash.startsWith("#reset="));
   const dialog = useRef<HTMLDialogElement>(null);
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(()=>window.location.hash.startsWith("#reset=")?"reset-password":"login");
   const resetToken = useRef("");
   const [notice, setNotice] = useState("");
   const [user, setUser] = useState<User | null>(null);
@@ -119,9 +403,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
     if (window.location.hash.startsWith("#reset=")) {
       resetToken.current = window.location.hash.slice(7);
       history.replaceState(null, "", location.pathname + location.search);
-      setMode("reset-password");
       dialog.current?.showModal();
-      setOpen(true);
     }
     let active = true;
     const channel = new BroadcastChannel("vocab-account");
@@ -138,6 +420,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
       const data = await response.json();
       if (!active) return;
       setUser(data.user);
+      onIdentity(data.user);
       onRole(data.user?.role === "admin");
     }
     init().catch(() => {
@@ -150,7 +433,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
       active = false;
       channel.close();
     };
-  }, [onRole]);
+  }, [onRole, onIdentity]);
   const register = mode === "register";
   const forgot = mode === "forgot-password";
   const reset = mode === "reset-password";
@@ -187,6 +470,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
           if (reset) {
             resetToken.current = "";
             setUser(null);
+            onIdentity(null);
             setExpired(false);
             onRole(false);
           }
@@ -218,17 +502,19 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
         return;
       }
       setError(
-        res.status === 503
-          ? "Chưa cấu hình dịch vụ gửi thư. Vui lòng liên hệ quản trị viên."
-          : reset && res.status === 400
-            ? "Liên kết đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới."
-            : res.status >= 500
-              ? "Máy chủ đang bận. Hãy thử lại sau."
-              : res.status === 401
-                ? "Email hoặc mật khẩu chưa đúng."
-                : res.status === 429
-                  ? "Bạn đã thử nhiều lần. Vui lòng chờ một phút."
-                  : "Kiểm tra email, tên và mật khẩu (tối thiểu 8 ký tự, tối đa 72 byte).",
+        res.status === 502 || res.status === 504
+          ? "Không kết nối được Backend. Hãy kiểm tra máy chủ rồi thử lại."
+          : forgot && res.status === 503
+            ? "Chưa cấu hình dịch vụ gửi thư. Vui lòng liên hệ quản trị viên."
+            : reset && res.status === 400
+              ? "Liên kết đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới."
+              : res.status >= 500
+                ? `Máy chủ gặp lỗi (HTTP ${res.status}). Hãy thử lại sau.`
+                : res.status === 401
+                  ? "Email hoặc mật khẩu chưa đúng."
+                  : res.status === 429
+                    ? "Bạn đã thử nhiều lần. Vui lòng chờ một phút."
+                    : "Kiểm tra email, tên và mật khẩu (tối thiểu 8 ký tự, tối đa 72 byte).",
       );
     } catch {
       setError("Không kết nối được máy chủ.");
@@ -251,10 +537,20 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
     <div className="account">
       {user || expired ? (
         <>
+          {user?.avatar && <Avatar value={user.avatar} />}
           <strong>{user?.displayName ?? "Phiên đã hết hạn"}</strong>
-          {user && <Profile user={user} onSaved={setUser} />}
+          {user && (
+            <Profile
+              user={user}
+              onSaved={(value) => {
+                setUser(value);
+                onIdentity(value);
+              }}
+            />
+          )}
 
           <button disabled={busy} onClick={logout}>
+            <Icon name="exit" />
             {expired ? "Về chế độ khách" : "Đăng xuất"}
           </button>
         </>
@@ -290,7 +586,9 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
           >
             ×
           </button>
-          <h2 id="account-title">{titles[mode]}</h2>
+          <div className="account-cover">
+            <h2 id="account-title">{titles[mode]}</h2>
+          </div>
           <p role="status">
             {notice ||
               (forgot
@@ -301,6 +599,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
           </p>
           {register && (
             <label>
+              <Icon name="person" />
               Tên hiển thị (không trùng)
               <input
                 autoComplete="name"
@@ -312,6 +611,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
           )}
           {!reset && (
             <label>
+              <Icon name="mail" />
               Email
               <input
                 autoComplete="email"
@@ -324,6 +624,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
           )}
           {!forgot && (
             <label>
+              <Icon name="lock" />
               {reset ? "Mật khẩu mới" : "Mật khẩu"}
               <input
                 type="password"
@@ -339,6 +640,7 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
           )}
           {reset && (
             <label>
+              <Icon name="lock" />
               Nhập lại mật khẩu mới
               <input
                 type="password"
@@ -367,9 +669,9 @@ export function Account({ onRole }: { onRole: (admin: boolean) => void }) {
             {busy
               ? "Đang xử lý…"
               : forgot
-                ? "Gửi liên kết"
+                ? "Gửi link đặt lại mật khẩu"
                 : reset
-                  ? "Lưu mật khẩu mới"
+                  ? "Đặt lại mật khẩu"
                   : register
                     ? "Đăng ký"
                     : "Đăng nhập"}

@@ -1,4 +1,6 @@
-﻿import { Admin } from "./Admin";
+﻿import { lazy, Suspense } from "react";
+import type { Person } from "./platform/data";
+const Platform = lazy(() => import("./platform/Platform"));
 import { Account } from "./Account";
 import { type Card, loadDeck, requestDeck } from "./reviews";
 import { useEffect, useState } from "react";
@@ -97,9 +99,10 @@ function CompletedLesson({ cards, next }: { cards: Card[]; next: number }) {
 }
 
 export default function App() {
+  const [person, identity] = useState<Person | null>(null);
   const [admin, setAdmin] = useState<boolean>();
   return (
-    <main className={admin ? "admin-shell" : undefined}>
+    <main className={person ? "platform-shell" : undefined}>
       <header>
         <strong className="brand">
           <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
@@ -109,9 +112,17 @@ export default function App() {
           </svg>
           VocabLearn
         </strong>
-        <Account onRole={setAdmin} />
+        <Account onRole={setAdmin} onIdentity={identity} />
       </header>
-      {admin === undefined ? <p>Đang tải…</p> : admin ? <Admin /> : <Study />}
+      {admin === undefined ? (
+        <p>Đang tải…</p>
+      ) : person ? (
+        <Suspense fallback={<p>Đang mở lớp học…</p>}>
+          <Platform person={person} sample={<Study />} />
+        </Suspense>
+      ) : (
+        <Study />
+      )}
     </main>
   );
 }
@@ -259,9 +270,32 @@ function Study() {
             <>
               <section className="word-card" aria-live="polite">
                 <div className="card-meta">
-                  <strong>Flashcard</strong>
+                  <strong>
+                    <svg
+                      aria-hidden="true"
+                      width="23"
+                      height="23"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    >
+                      <rect x="6" y="6" width="15" height="14" rx="3" />
+                      <path d="M3 16V6Q3 3 6 3H17M10 11h7m-7 4h4" />
+                    </svg>
+                    Flashcard
+                  </strong>
                   <small>
-                    {card.retry ? "ÔN LẠI" : "MỨC GHI NHỚ"} · {card.level}/5
+                    {card.retry ? "Ôn lại" : "Mức ghi nhớ"}{" "}
+                    <i aria-hidden="true" className="memory-dots">
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <em
+                          key={i}
+                          className={i < card.level ? "filled" : ""}
+                        />
+                      ))}
+                    </i>{" "}
+                    {card.level}/5
                   </small>
                 </div>
                 <h2 lang="en">{card.word}</h2>
