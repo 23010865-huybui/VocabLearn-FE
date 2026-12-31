@@ -65,14 +65,9 @@ Một từ có thể nằm trong nhiều bài. Cặp `(lesson_id, position_no)` 
 erDiagram
     lessons ||--o{ quizzes : "có đề"
     quizzes ||--o{ questions : "gồm"
-    questions ||--o| question_words : "gắn tối đa một thẻ"
-    vocabulary ||--o{ question_words : "được hỏi trong"
+    vocabulary |o--o{ questions : "được kiểm tra"
     vocabulary {
         string id PK
-    }
-    question_words {
-        string question_id PK, FK
-        string card_id FK
     }
     questions ||--o{ answer_options : "có lựa chọn"
     answer_options ||--o| answer_keys : "là đáp án đúng"
@@ -95,6 +90,7 @@ erDiagram
     questions {
         string id PK
         string quiz_id FK
+        string card_id FK
         string prompt
     }
     answer_options {
@@ -127,31 +123,18 @@ erDiagram
 - Cả đáp án chuẩn và lựa chọn của học viên đều tham chiếu `answer_options(question_id, option_no)`. Mỗi câu có tối đa một đáp án chuẩn. Khi xuất bản cần kiểm tra có đủ đáp án.
 
 <a id="lien-ket-the"></a>
-### Câu hỏi nào làm thay đổi lịch ôn của thẻ nào?
+### Liên kết câu hỏi với thẻ từ
 
-Từ đề chỉ xác định được bài học. Một bài có nhiều thẻ nên không thể suy ra thẻ cần ôn từ `quiz_id` hoặc thứ tự câu. Em đề xuất giữ bảng liên kết **question_words** đã có ở bản tích hợp và bổ sung bảng này vào ERD Sprint 1.
+Mỗi câu hỏi có một trường **questions.card_id** tham chiếu **vocabulary.id**. Một thẻ có thể được dùng cho nhiều câu. Nếu xóa thẻ, ON DELETE SET NULL giữ lại câu hỏi. Các liên kết cũ được chuyển từ question_words sang cột mới.
 
-| Trường | Ràng buộc | Ý nghĩa |
-|---|---|---|
-| question_id | PK, FK → questions.id | Mỗi câu có tối đa một dòng liên kết |
-| card_id | NOT NULL, FK → vocabulary.id | Một thẻ có thể được hỏi trong nhiều câu |
-
-Đặt `card_id` trực tiếp trong `questions` dưới dạng khóa ngoại cho phép NULL cũng diễn tả được quan hệ này và giảm một phép nối. Giữ bảng hiện có tránh phải chuyển dữ liệu và tránh hai nơi cùng lưu thẻ của một câu. Câu không gắn thẻ sẽ không có dòng liên kết.
-
-**Ví dụ.** Bài Sân bay có thẻ V01 “airport” và V02 “flight”. Câu Q01 hỏi nghĩa của “airport” được lưu thành (Q01, V01). Khi chấm Q01, hệ thống chỉ xét lịch của V01 cho người nộp bài. Câu tổng hợp Q02 không gắn thẻ vẫn được tính điểm.
-
-#### Kiểm tra khi soạn và chấm bài
-
-| Tình huống | Kết quả mong đợi |
+| Tình huống | Cách xử lý |
 |---|---|
-| Chọn thẻ thuộc bài của đề | Lưu liên kết sau khi kiểm tra cặp (quizzes.lesson_id, card_id) trong lesson_cards |
-| Chọn thẻ của bài khác | Từ chối lưu. Hai khóa ngoại riêng lẻ chỉ kiểm tra sự tồn tại |
-| Câu tổng hợp không có thẻ | Chấm điểm, bỏ qua cập nhật lịch |
-| Câu luyện từ cũ chưa gắn thẻ | Đề xuất để quản trị viên rà soát trước khi xuất bản lại, không tự đoán từ nội dung |
-| Hai câu cùng kiểm tra V01 trong một phiên | Đề xuất tính điểm cả hai, chỉ dùng kết quả đầu tiên để đổi lịch V01 |
+| Soạn câu hỏi về “airport” | Chọn đề rồi chọn thẻ “airport” trong bài của đề. Backend đối chiếu lesson_cards trước khi lưu |
+| Thẻ thuộc bài khác | Từ chối lưu với HTTP 400 |
+| Câu tổng hợp | Lưu NULL, chấm điểm nhưng không đổi lịch ôn |
+| Câu có thẻ hợp lệ | Cập nhật lịch của người nộp bài cho đúng thẻ |
 
-**Phạm vi thực hiện.** Bản tích hợp đã có [bảng liên kết](https://github.com/23010865-huybui/VocabLearn-BE/blob/24d2030b49147a366cbd132d95cdd1275c32f297/src/database/platform.ts#L25-L26), [kiểm tra thẻ thuộc bài](https://github.com/23010865-huybui/VocabLearn-BE/blob/24d2030b49147a366cbd132d95cdd1275c32f297/src/modules/learning/manage.ts#L296-L312) và [chấm theo từng câu có thẻ](https://github.com/23010865-huybui/VocabLearn-BE/blob/24d2030b49147a366cbd132d95cdd1275c32f297/src/modules/learning/learning.ts#L339-L362). Quy tắc một lần mỗi phiên cần mentor duyệt. Nếu được duyệt, lưu mốc đầu tiên với khóa duy nhất (session_id, card_id) trong cùng giao dịch cập nhật lịch. Phiên ở đây là phiên học của một người, bao gồm cả lượt luyện lại.
-
+Đề xuất tiếp theo là chỉ dùng lần chấm đầu tiên nếu một phiên học có nhiều câu cùng kiểm tra một thẻ. Hiện tại hệ thống chấm theo từng câu.
 
 ## Phác thảo và chức năng
 
