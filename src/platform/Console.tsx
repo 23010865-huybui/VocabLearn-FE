@@ -197,6 +197,9 @@ function Manager({ page: p, data: d, person, reload, go }: Props) {
     });
   }
   function form(row: Row) {
+    const quizId = row.quiz_id ?? options.quiz_id?.[0]?.[0];
+    const lessonId = d.quizzes.find(q => q.id === quizId)?.lesson_id;
+    const allowed = new Set(d.cards.filter(c => c.lesson_id === lessonId).map(c => c.card_id));
     return (
       <form className="panel stack" onSubmit={save} key={row.id || "new"}>
         <h3>
@@ -225,7 +228,7 @@ function Manager({ page: p, data: d, person, reload, go }: Props) {
               <label key={k}>
                 {k === "name" ? "Tên " + titles[p] : labels[k]}
                 {options[k] ? (
-                  <select {...config}>
+                  <select {...config} onChange={k === "quiz_id" ? e => edit({...row, quiz_id:e.target.value, card_id:""}) : undefined}>
                     {options[k].map(([v, t]) => (
                       <option value={v} key={v}>
                         {t}
@@ -257,7 +260,7 @@ function Manager({ page: p, data: d, person, reload, go }: Props) {
           })}
         </div>
         {!row.id&&["topics","lessons"].includes(p)&&<label className="tools"><input type="checkbox" name="announce" style={{flex:"none",width:18,minHeight:18,margin:0}}/>Thông báo cho người học sau khi tạo</label>}
-        {p==="questions"&&<label>Từ liên quan để lên lịch ôn (phải thuộc bài của đề)<select name="card_id" defaultValue={row.card_id||""}><option value="">Không gắn từ</option>{d.vocabulary.map(v=><option key={v.id} value={v.id}>{v.word} · {v.meaning}</option>)}</select></label>}
+        {p==="questions"&&<label>Từ liên quan để lên lịch ôn (phải thuộc bài của đề)<select key={quizId} name="card_id" defaultValue={row.card_id||""}><option value="">Không gắn từ · Chỉ tính điểm</option>{d.vocabulary.filter(v=>allowed.has(v.id)).map(v=><option key={v.id} value={v.id}>{v.word} · {v.meaning}</option>)}</select></label>}
         {p === "vocabulary" && (
           <p>
             Chủ đề được xác định theo bài học. Nếu chưa có bài, hãy tạo bài học
