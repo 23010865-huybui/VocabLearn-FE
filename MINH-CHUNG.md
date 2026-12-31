@@ -5,6 +5,8 @@
 
 Người học chọn một bài trong chủ đề, học từng thẻ, làm bài và xem kết quả. Khi quay lại, họ thấy các từ đến hạn của riêng mình. Quản trị viên chuẩn bị nội dung và theo dõi hoạt động học.
 
+[Phản hồi góp ý của mentor về card_id](#lien-ket-the)
+
 ## ERD
 
 Hai sơ đồ dưới đây là hai phần của cùng một mô hình. `users` và `lessons` xuất hiện ở cả hai để nối luồng học với lượt làm bài. Chỉ hiển thị các trường liên quan đến luồng chính theo `VocabLearn-BE/src/database/learning-schema.ts`.
@@ -63,6 +65,15 @@ Một từ có thể nằm trong nhiều bài. Cặp `(lesson_id, position_no)` 
 erDiagram
     lessons ||--o{ quizzes : "có đề"
     quizzes ||--o{ questions : "gồm"
+    questions ||--o| question_words : "gắn tối đa một thẻ"
+    vocabulary ||--o{ question_words : "được hỏi trong"
+    vocabulary {
+        string id PK
+    }
+    question_words {
+        string question_id PK, FK
+        string card_id FK
+    }
     questions ||--o{ answer_options : "có lựa chọn"
     answer_options ||--o| answer_keys : "là đáp án đúng"
     users ||--o{ quiz_attempts : "thực hiện"
@@ -115,7 +126,32 @@ erDiagram
 - Hai khóa ngoại ghép `(attempt_id, quiz_id)` và `(question_id, quiz_id)` tham chiếu lần lượt đến `quiz_attempts(id, quiz_id)` và `questions(id, quiz_id)`. Nhờ đó không thể gán câu của đề khác vào lượt hiện tại.
 - Cả đáp án chuẩn và lựa chọn của học viên đều tham chiếu `answer_options(question_id, option_no)`. Mỗi câu có tối đa một đáp án chuẩn. Khi xuất bản cần kiểm tra có đủ đáp án.
 
-**Điểm cần duyệt** — Để cập nhật lịch từ kết quả chấm, đề xuất gắn mỗi câu luyện từ với một thẻ thuộc bài và chỉ cập nhật một lần khi chấm thành công. Bảng `questions` hiện chưa có `card_id`. Việc lật thẻ ở màn hình 04 chỉ phục vụ tự đánh giá trong thiết kế này.
+<a id="lien-ket-the"></a>
+### Câu hỏi nào làm thay đổi lịch ôn của thẻ nào?
+
+Từ đề chỉ xác định được bài học. Một bài có nhiều thẻ nên không thể suy ra thẻ cần ôn từ `quiz_id` hoặc thứ tự câu. Em đề xuất giữ bảng liên kết **question_words** đã có ở bản tích hợp và bổ sung bảng này vào ERD Sprint 1.
+
+| Trường | Ràng buộc | Ý nghĩa |
+|---|---|---|
+| question_id | PK, FK → questions.id | Mỗi câu có tối đa một dòng liên kết |
+| card_id | NOT NULL, FK → vocabulary.id | Một thẻ có thể được hỏi trong nhiều câu |
+
+Đặt `card_id` trực tiếp trong `questions` dưới dạng khóa ngoại cho phép NULL cũng diễn tả được quan hệ này và giảm một phép nối. Giữ bảng hiện có tránh phải chuyển dữ liệu và tránh hai nơi cùng lưu thẻ của một câu. Câu không gắn thẻ sẽ không có dòng liên kết.
+
+**Ví dụ.** Bài Sân bay có thẻ V01 “airport” và V02 “flight”. Câu Q01 hỏi nghĩa của “airport” được lưu thành (Q01, V01). Khi chấm Q01, hệ thống chỉ xét lịch của V01 cho người nộp bài. Câu tổng hợp Q02 không gắn thẻ vẫn được tính điểm.
+
+#### Kiểm tra khi soạn và chấm bài
+
+| Tình huống | Kết quả mong đợi |
+|---|---|
+| Chọn thẻ thuộc bài của đề | Lưu liên kết sau khi kiểm tra cặp (quizzes.lesson_id, card_id) trong lesson_cards |
+| Chọn thẻ của bài khác | Từ chối lưu. Hai khóa ngoại riêng lẻ chỉ kiểm tra sự tồn tại |
+| Câu tổng hợp không có thẻ | Chấm điểm, bỏ qua cập nhật lịch |
+| Câu luyện từ cũ chưa gắn thẻ | Đề xuất để quản trị viên rà soát trước khi xuất bản lại, không tự đoán từ nội dung |
+| Hai câu cùng kiểm tra V01 trong một phiên | Đề xuất tính điểm cả hai, chỉ dùng kết quả đầu tiên để đổi lịch V01 |
+
+**Phạm vi thực hiện.** Bản tích hợp đã có [bảng liên kết](https://github.com/23010865-huybui/VocabLearn-BE/blob/24d2030b49147a366cbd132d95cdd1275c32f297/src/database/platform.ts#L25-L26), [kiểm tra thẻ thuộc bài](https://github.com/23010865-huybui/VocabLearn-BE/blob/24d2030b49147a366cbd132d95cdd1275c32f297/src/modules/learning/manage.ts#L296-L312) và [chấm theo từng câu có thẻ](https://github.com/23010865-huybui/VocabLearn-BE/blob/24d2030b49147a366cbd132d95cdd1275c32f297/src/modules/learning/learning.ts#L339-L362). Quy tắc một lần mỗi phiên cần mentor duyệt. Nếu được duyệt, lưu mốc đầu tiên với khóa duy nhất (session_id, card_id) trong cùng giao dịch cập nhật lịch. Phiên ở đây là phiên học của một người, bao gồm cả lượt luyện lại.
+
 
 ## Phác thảo và chức năng
 
@@ -189,7 +225,7 @@ Các hình dùng dữ liệu mẫu. Mã FR đối chiếu với bảng ưu tiên
 
 ### 12 · Soạn câu hỏi
 
-**FR-11** · Soạn câu hỏi, nhập lựa chọn và đánh dấu đáp án đúng.
+**FR-11** · Chọn bài và thẻ cần kiểm tra, nhập lựa chọn và đánh dấu đáp án đúng. Câu tổng hợp có thể bỏ trống thẻ.
 
 ![12 · Soạn câu hỏi](docs/wireframes/12.png)
 

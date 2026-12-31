@@ -201,6 +201,8 @@ Chọn tab Chủ đề, Trình độ, Từ hoặc Bài học → tìm và lọc 
 │ [Ẩn]  [Xuất bản] khi đủ đáp án
 ```
 
+Chọn bài trước khi chọn từ. Đề xuất chỉ hiển thị thẻ thuộc bài, xóa lựa chọn cũ khi đổi bài và báo lỗi nếu thẻ không còn thuộc bài. Câu tổng hợp có thể chọn “Không gắn từ” và chỉ tính điểm. [Xem quy tắc lưu thẻ](MINH-CHUNG.md#lien-ket-the).
+
 Chọn dạng câu trước khi nhập đáp án. Chặn xuất bản khi thiếu đáp án hoặc lựa chọn bị trùng. Có thể lưu nháp.
 
 ### 13 · Tổng quan quản trị (FR-12)
